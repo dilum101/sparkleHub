@@ -1,4 +1,4 @@
-import { Facebook, Globe, Mail, MapPin, Phone, Sparkles } from 'lucide-react';
+import { Camera, Facebook, Globe, Mail, MapPin, Phone, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import logoImg from '../../assets/logo.png';
 import { SUBURBS } from '../../lib/suburbs';
@@ -60,7 +60,10 @@ const allSuburbs = [
     name: s.name,
     href: `/cleaning/${s.slug}-melbourne`,
   })),
-  ...extraSuburbs.map((name) => ({ name, href: null })),
+  // Skip names that already have their own suburb page (avoids duplicates)
+  ...extraSuburbs
+    .filter((name) => !SUBURBS.some((s) => s.name === name))
+    .map((name) => ({ name, href: null })),
 ];
 
 export const Footer = () => (
@@ -367,7 +370,13 @@ export const Footer = () => (
           © {new Date().getFullYear()} PRIMEORA — The Prime Standard. All rights
           reserved.
         </p>
-        <div className="flex gap-6 text-xs text-white/25">
+        <div className="flex flex-wrap justify-center gap-6 text-xs text-white/25">
+          <Link
+            to="/photography"
+            className="inline-flex items-center gap-1.5 text-white/60 hover:text-[#00b5be] transition-colors"
+          >
+            <Camera className="w-3.5 h-3.5" /> Also visit PRIMEORA Photography
+          </Link>
           <span className="hover:text-white/50 cursor-pointer transition-colors">
             Privacy Policy
           </span>

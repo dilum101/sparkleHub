@@ -1,1 +1,16 @@
-/* /index.html 200
+# Netlify / Cloudflare Pages redirect rules — first match wins, so keep the
+# SPA fallback (/* /index.html 200) LAST.
+
+# Friendly / guessed URLs → the right section (301 = permanent, tells Google)
+/home              /                   301
+/services          /cleaning           301
+/services/*        /cleaning           301
+/photos            /photography        301
+/photos/*          /photography        301
+/portfolio         /photography/portfolio  301
+/book              /photography/contact    301
+/contact           /cleaning#contact   301
+/quote             /cleaning#contact   301
+
+# SPA fallback — lets refresh / direct visits to /cleaning, /photography/... work
+/*    /index.html   200

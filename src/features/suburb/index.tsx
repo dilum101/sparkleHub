@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { DEFAULT_OG_IMAGE, SITE_URL, useSeo } from '../../lib/seo';
 import { getSuburb, SUBURBS } from '../../lib/suburbs';
 
 const services = [
@@ -44,8 +45,8 @@ export const SuburbPage = () => {
         <p className="text-2xl font-bold text-gray-700 mb-4">
           Suburb not found
         </p>
-        <Link to="/" className="text-[#00b5be] underline">
-          Back to home
+        <Link to="/cleaning" className="text-[#00b5be] underline">
+          Back to PRIMEORA Cleaning
         </Link>
       </div>
     );
@@ -88,10 +89,10 @@ export const SuburbPage = () => {
 
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
             <Link
-              to="/"
+              to="/cleaning"
               className="inline-flex items-center gap-2 text-white/60 hover:text-white text-sm mb-8 transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to PRIMEORA
+              <ArrowLeft className="w-4 h-4" /> Back to PRIMEORA Cleaning
             </Link>
 
             <div className="inline-flex items-center gap-2 bg-[#00b5be]/20 border border-[#00b5be]/30 text-[#00b5be] text-xs font-bold ml-2 px-4 py-1.5 rounded-full uppercase tracking-widest mb-5">
@@ -118,7 +119,7 @@ export const SuburbPage = () => {
                 <Phone className="w-4 h-4" /> Call 0481 585 990
               </a>
               <Link
-                to="/#contact"
+                to="/cleaning#contact"
                 className="btn-primary px-7 py-3.5 text-sm rounded-2xl inline-flex items-center gap-2"
               >
                 Get a Free Quote <ArrowRight className="w-4 h-4" />
@@ -250,7 +251,7 @@ export const SuburbPage = () => {
                     <Phone className="w-4 h-4" /> 0481 585 990
                   </a>
                   <Link
-                    to="/#contact"
+                    to="/cleaning#contact"
                     className="btn-primary w-full flex items-center justify-center gap-2 py-3 text-sm rounded-xl"
                   >
                     Request Quote Online <ArrowRight className="w-4 h-4" />
@@ -309,7 +310,7 @@ export const SuburbPage = () => {
                 <Phone className="w-4 h-4" /> Call Now
               </a>
               <Link
-                to="/#contact"
+                to="/cleaning#contact"
                 className="btn-primary px-7 py-3.5 text-sm rounded-2xl inline-flex items-center gap-2"
               >
                 Get a Free Quote <ArrowRight className="w-4 h-4" />
@@ -331,56 +332,24 @@ function MetaTags({
   slug: string;
   blurb: string;
 }) {
-  useEffect(() => {
-    const title = `House Cleaning ${suburb} Melbourne | PRIMEORA`;
-    const desc = `${blurb} Professional, insured and eco-friendly cleaning in ${suburb}. Bond back guarantee. Call PRIMEORA today.`;
-    const canonical = `https://primeora.com.au/cleaning/${slug}-melbourne`;
+  const title = `House Cleaning ${suburb} Melbourne | PRIMEORA`;
+  const description = `${blurb} Professional, insured and eco-friendly cleaning in ${suburb}. Bond back guarantee. Call PRIMEORA today.`;
+  const path = `/cleaning/${slug}`;
 
-    document.title = title;
-
-    const setMeta = (name: string, content: string, prop = false) => {
-      const attr = prop ? 'property' : 'name';
-      let el = document.querySelector(
-        `meta[${attr}="${name}"]`,
-      ) as HTMLMetaElement | null;
-      if (!el) {
-        el = document.createElement('meta');
-        el.setAttribute(attr, name);
-        document.head.appendChild(el);
-      }
-      el.setAttribute('content', content);
-    };
-
-    setMeta('description', desc);
-    setMeta('og:title', title, true);
-    setMeta('og:description', desc, true);
-    setMeta('og:url', canonical, true);
-    setMeta(
-      'og:image',
-      'https://primeora.com.au/og-image.jpg?v=20260915',
-      true,
-    );
-
-    let link = document.querySelector(
-      'link[rel="canonical"]',
-    ) as HTMLLinkElement | null;
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'canonical';
-      document.head.appendChild(link);
-    }
-    link.href = canonical;
-
-    // JSON-LD for this suburb page
-    const jsonld = {
+  useSeo({
+    title,
+    description,
+    path,
+    siteName: 'PRIMEORA Cleaning',
+    jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'LocalBusiness',
       name: `PRIMEORA Cleaning Services — ${suburb}`,
-      description: desc,
-      url: canonical,
+      description,
+      url: `${SITE_URL}${path}`,
       telephone: '+61481585990',
       email: 'info@primeora.com.au',
-      image: 'https://primeora.com.au/og-image.jpg?v=20260915',
+      image: DEFAULT_OG_IMAGE,
       areaServed: {
         '@type': 'Place',
         name: `${suburb}, Melbourne, VIC, Australia`,
@@ -389,58 +358,19 @@ function MetaTags({
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: `Cleaning Services in ${suburb}`,
-        itemListElement: [
-          {
+        itemListElement: ['House Cleaning', 'Vacate Cleaning', 'End of Lease Cleaning', 'Deep Cleaning'].map(
+          (name) => ({
             '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: `House Cleaning ${suburb}`,
-            },
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: `Vacate Cleaning ${suburb}`,
-            },
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: `End of Lease Cleaning ${suburb}`,
-            },
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: `Deep Cleaning ${suburb}`,
-            },
-          },
-        ],
+            itemOffered: { '@type': 'Service', name: `${name} ${suburb}` },
+          }),
+        ),
       },
       sameAs: [
         'https://www.facebook.com/profile.php?id=61594315407894',
         'https://www.google.com.au/search?kgmid=/g/11zz6f751l&hl=en-AU&q=PrimeOra&shem=epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=b2d778e846ea2308&utm_source=epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/osrp/m5/1',
       ],
-    };
-    let script = document.querySelector(
-      'script[data-suburb-ld]',
-    ) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement('script');
-      script.type = 'application/ld+json';
-      script.setAttribute('data-suburb-ld', '1');
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(jsonld);
-
-    return () => {
-      document.title = 'PRIMEORA | Professional House Cleaning Melbourne';
-      document.querySelector('script[data-suburb-ld]')?.remove();
-    };
-  }, [suburb, slug, blurb]);
+    },
+  });
 
   return null;
 }
