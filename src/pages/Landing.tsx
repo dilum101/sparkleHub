@@ -25,20 +25,17 @@ const businesses = [
   },
   {
     to: '/photography',
-    eyebrow: 'PRIMEORA Photography',
-    title: 'Photography',
+    eyebrow: 'PRIMEORA Photo & Video',
+    title: 'Photo & Video',
     blurb:
-      'Portraits, events, property and brand photography — honest, beautifully lit images you will want to keep.',
-    cta: 'Visit Photography',
+      'Photography and videography for portraits, events, property and brands — images and films you will want to keep.',
+    cta: 'Visit Photo & Video',
     Icon: Camera,
-    cardClass: 'bg-gradient-to-br from-[#0c0c0c] via-[#1a1714] to-[#2a2219] text-white',
-    accent: 'text-[#c8a97e]',
-    ctaClass: 'bg-[#c8a97e] text-[#0c0c0c] group-hover:bg-white',
-    titleStyle: {
-      fontFamily: '"Cormorant Garamond", Georgia, "Times New Roman", serif',
-      fontWeight: 500,
-      letterSpacing: '-0.01em',
-    },
+    cardClass:
+      'bg-gradient-to-br from-[#0d3d4d] via-[#1b3a6b] to-[#0d1f3c] text-white',
+    accent: 'text-[#00b5be]',
+    ctaClass: 'bg-[#00b5be] text-white group-hover:bg-white group-hover:text-[#1b3a6b]',
+    titleStyle: undefined,
   },
 ] as const;
 
@@ -46,9 +43,9 @@ export default function Landing() {
   const { hash } = useLocation();
 
   useSeo({
-    title: 'PRIMEORA | Cleaning & Photography in Melbourne',
+    title: 'PRIMEORA | Cleaning, Photography & Videography in Melbourne',
     description:
-      'PRIMEORA — The Prime Standard. Professional home cleaning and photography across Melbourne. Choose a service to get started.',
+      'PRIMEORA — The Prime Standard. Professional home cleaning, photography and videography across Melbourne. Choose a service to get started.',
     path: '/',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -62,7 +59,7 @@ export default function Landing() {
       sameAs: ['https://www.facebook.com/profile.php?id=61594315407894'],
       subOrganization: [
         { '@type': 'LocalBusiness', name: 'PRIMEORA Cleaning Services', url: `${SITE_URL}/cleaning` },
-        { '@type': 'LocalBusiness', name: 'PRIMEORA Photography', url: `${SITE_URL}/photography` },
+        { '@type': 'LocalBusiness', name: 'PRIMEORA Photo & Video', url: `${SITE_URL}/photography` },
       ],
     },
   });
@@ -81,7 +78,7 @@ export default function Landing() {
           height={267}
           className="mx-auto h-28 sm:h-36 w-auto object-contain"
         />
-        <h1 className="sr-only">PRIMEORA — Cleaning and Photography in Melbourne</h1>
+        <h1 className="sr-only">PRIMEORA — Cleaning, Photography and Videography in Melbourne</h1>
         <p className="mt-2 text-gray-500 text-base sm:text-lg">
           Two services, one standard. What can we help you with?
         </p>

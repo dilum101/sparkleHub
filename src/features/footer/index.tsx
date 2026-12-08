@@ -375,7 +375,7 @@ export const Footer = () => (
             to="/photography"
             className="inline-flex items-center gap-1.5 text-white/60 hover:text-[#00b5be] transition-colors"
           >
-            <Camera className="w-3.5 h-3.5" /> Also visit PRIMEORA Photography
+            <Camera className="w-3.5 h-3.5" /> Also visit PRIMEORA Photo &amp; Video
           </Link>
           <span className="hover:text-white/50 cursor-pointer transition-colors">
             Privacy Policy

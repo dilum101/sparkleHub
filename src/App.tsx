@@ -15,13 +15,16 @@ const PhotographyHome = lazy(() =>
 const PhotographyPortfolio = lazy(() =>
   import('./features/photography/pages').then((m) => ({ default: m.PhotographyPortfolio })),
 );
+const PhotographyFilms = lazy(() =>
+  import('./features/photography/pages').then((m) => ({ default: m.PhotographyFilms })),
+);
 const PhotographyContact = lazy(() =>
   import('./features/photography/pages').then((m) => ({ default: m.PhotographyContact })),
 );
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-const PageFallback = ({ dark }: { dark?: boolean }) => (
-  <div className={`min-h-screen ${dark ? 'bg-[#0c0c0c]' : 'bg-white'}`} />
+const PageFallback = () => (
+  <div className="min-h-screen bg-white" />
 );
 
 export default function App() {
@@ -38,12 +41,13 @@ export default function App() {
         <Route
           path="/photography"
           element={
-            <Suspense fallback={<PageFallback dark />}>
+            <Suspense fallback={<PageFallback />}>
               <PhotographyLayout />
             </Suspense>
           }
         >
           <Route index element={<PhotographyHome />} />
+          <Route path="films" element={<PhotographyFilms />} />
           <Route path="portfolio" element={<PhotographyPortfolio />} />
           <Route path="contact" element={<PhotographyContact />} />
         </Route>
