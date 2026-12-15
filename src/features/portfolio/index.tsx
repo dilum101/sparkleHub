@@ -1,6 +1,7 @@
 import { ArrowRight, MoveHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ScrollTo } from "../../lib/utils";
+import { SiteImg } from "../../lib/SiteImg";
 
 import before1 from "../../assets/ourwork/opt/before1.jpg";
 import after1  from "../../assets/ourwork/opt/after1.jpg";
@@ -13,16 +14,17 @@ import after5  from "../../assets/ourwork/opt/after5.jpg";
 import before6 from "../../assets/ourwork/opt/before6.jpg";
 import after6  from "../../assets/ourwork/opt/after6.jpg";
 
+// Each pair is managed in Cloudinary as cleaning-work-N-before / cleaning-work-N-after (tag: site).
 const pairs = [
-  { before: before1, after: after1, label: "Kitchen Deep Clean" },
-  { before: before2, after: after2, label: "Bathroom Detail" },
-  { before: before4, after: after4, label: "Living Area" },
-  { before: before5, after: after5, label: "Deep Clean" },
-  { before: before6, after: after6, label: "After Party Clean" },
-];
+  { n: 1, before: before1, after: after1, label: "Kitchen Deep Clean" },
+  { n: 2, before: before2, after: after2, label: "Bathroom Detail" },
+  { n: 3, before: before4, after: after4, label: "Living Area" },
+  { n: 4, before: before5, after: after5, label: "Deep Clean" },
+  { n: 5, before: before6, after: after6, label: "After Party Clean" },
+] as const;
 
 /* ── Before/After drag slider ── */
-function BeforeAfterSlider({ before, after, label }: { before: string; after: string; label: string }) {
+function BeforeAfterSlider({ n, before, after, label }: { n: 1 | 2 | 3 | 4 | 5; before: string; after: string; label: string }) {
   const [pos, setPos] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
@@ -61,11 +63,11 @@ function BeforeAfterSlider({ before, after, label }: { before: string; after: st
         onPointerCancel={() => { dragging.current = false; }}
       >
         {/* After — base layer */}
-        <img src={after} alt="After clean" loading="lazy" decoding="async" fetchPriority="low"
+        <SiteImg slot={`cleaning-work-${n}-after`} fallback={after} sizes="(min-width: 768px) 50vw, 100vw" alt="After clean" loading="lazy" decoding="async" fetchPriority="low"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none" />
 
         {/* Before — clipped to left */}
-        <img src={before} alt="Before clean" loading="lazy" decoding="async" fetchPriority="low"
+        <SiteImg slot={`cleaning-work-${n}-before`} fallback={before} sizes="(min-width: 768px) 50vw, 100vw" alt="Before clean" loading="lazy" decoding="async" fetchPriority="low"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"
           style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }} />
 
@@ -144,7 +146,7 @@ export const Portfolio = ({}: {}) => {
               className="transition-all duration-700"
               style={{ transitionDelay: `${i * 80}ms`, opacity: baVis ? 1 : 0, transform: baVis ? "none" : "translateY(24px)" }}
             >
-              <BeforeAfterSlider before={p.before} after={p.after} label={p.label} />
+              <BeforeAfterSlider n={p.n} before={p.before} after={p.after} label={p.label} />
             </div>
           ))}
         </div>

@@ -1,5 +1,6 @@
-import { CheckCircle, ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
+import { ArrowUpRight, CheckCircle, ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { GOOGLE_BUSINESS_URL } from "../../lib/business";
 import { ScrollTo } from "../../lib/utils";
 
 const testimonials = [
@@ -184,6 +185,14 @@ export const Testimonials = ({}: {}) => {
             <span className="text-sm font-semibold text-white">100% Satisfaction Guarantee</span>
             <span className="text-white/75 text-sm">· Every single clean</span>
           </div>
+          <a
+            href={GOOGLE_BUSINESS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
+          >
+            Read our reviews on Google <ArrowUpRight className="w-4 h-4" />
+          </a>
           <button onClick={() => ScrollTo("contact")} className="btn-primary btn-glow">
             Book Your Clean Today <ChevronRight className="w-4 h-4" />
           </button>

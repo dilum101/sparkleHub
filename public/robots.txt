@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /_pages/
+Disallow: /app.html
 
 Sitemap: https://primeora.com.au/sitemap.xml

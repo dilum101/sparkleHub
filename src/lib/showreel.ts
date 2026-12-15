@@ -3,8 +3,17 @@
  * pull in the whole photography bundle. Reads the newest Cloudinary video tagged
  * `showreel`; falls back to a free Cloudinary sample clip until one exists.
  */
-export const CLOUD_NAME = 'dxvuwmoa';
+/** Public cloud name, from .env (VITE_CLOUDINARY_CLOUD_NAME). Key/secret live in .env.local and are never used here. */
+export const CLOUD_NAME: string = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dxvuwmoa';
 const BASE = `https://res.cloudinary.com/${CLOUD_NAME}/video/upload`;
+
+/**
+ * Cloudinary "list by tag" URL. The `v…` segment changes every minute: it makes
+ * Cloudinary answer fresh (new uploads/tags show within ~1 min) and skips any
+ * stale cached error, e.g. from before "Resource list" was unrestricted.
+ */
+export const listUrl = (kind: 'image' | 'video', tag: string) =>
+  `https://res.cloudinary.com/${CLOUD_NAME}/${kind}/list/v${Math.floor(Date.now() / 60_000)}/${tag}.json`;
 
 export interface Reel {
   loop: string;
@@ -24,7 +33,7 @@ export const SAMPLE_REEL = reel('samples/dance-2');
 
 export async function fetchShowreel(): Promise<Reel> {
   try {
-    const res = await fetch(`https://res.cloudinary.com/${CLOUD_NAME}/video/list/showreel.json`);
+    const res = await fetch(listUrl('video', 'showreel'));
     if (!res.ok) return SAMPLE_REEL;
     const data: { resources?: { public_id: string; version: number; created_at: string }[] } = await res.json();
     const newest = (data.resources ?? []).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];

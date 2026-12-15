@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Ready-to-upload copies of website images (see docs/cloudinary-site-images.md)
+cloudinary-upload/

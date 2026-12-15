@@ -16,6 +16,7 @@ import imgMovein from '../../assets/services/opt/movein.jpg';
 import imgRegular from '../../assets/services/opt/regualrHouseClean.jpg';
 import imgSpring from '../../assets/services/opt/springclean.jpg';
 import imgVacate from '../../assets/services/opt/vacate-endoflease.jpg';
+import { SiteImg } from '../../lib/SiteImg';
 import { ScrollTo } from '../../lib/utils';
 
 const featured = [
@@ -34,6 +35,7 @@ const featured = [
     badge: 'Most Popular',
     accent: '#00b5be',
     img: imgRegular,
+    slot: 'cleaning-service-regular' as const,
   },
   {
     icon: <KeyRound className="w-7 h-7" />,
@@ -50,6 +52,7 @@ const featured = [
     badge: 'Bond Guaranteed',
     accent: '#1b3a6b',
     img: imgVacate,
+    slot: 'cleaning-service-vacate' as const,
   },
 ];
 
@@ -65,6 +68,7 @@ const others = [
       'Behind Appliances',
     ],
     img: imgDeep,
+    slot: 'cleaning-service-deep' as const,
     color: '#0891b2',
   },
   {
@@ -78,6 +82,7 @@ const others = [
       'Bathrooms Disinfected',
     ],
     img: imgMovein,
+    slot: 'cleaning-service-movein' as const,
     color: '#059669',
   },
   {
@@ -91,6 +96,7 @@ const others = [
       'Inside Wardrobes',
     ],
     img: imgSpring,
+    slot: 'cleaning-service-spring' as const,
     color: '#7c3aed',
   },
   {
@@ -104,6 +110,7 @@ const others = [
       'Bathroom Reset',
     ],
     img: imgAfterParty,
+    slot: 'cleaning-service-afterparty' as const,
     color: '#e97316',
   },
 ];
@@ -163,8 +170,12 @@ export const Services = () => {
             >
               {/* Image strip with overlay */}
               <div className="relative h-56 overflow-hidden rounded-t-3xl flex-shrink-0">
-                <img
-                  src={s.img}
+                <SiteImg
+                  slot={s.slot}
+                  fallback={s.img}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  loading="lazy"
+                  decoding="async"
                   alt={s.title}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -252,8 +263,12 @@ export const Services = () => {
             >
               {/* Image */}
               <div className="relative h-40 overflow-hidden rounded-t-2xl flex-shrink-0">
-                <img
-                  src={s.img}
+                <SiteImg
+                  slot={s.slot}
+                  fallback={s.img}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                  loading="lazy"
+                  decoding="async"
                   alt={s.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />

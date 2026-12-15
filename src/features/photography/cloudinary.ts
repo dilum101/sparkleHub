@@ -19,7 +19,7 @@
 import { useEffect, useState } from 'react';
 import type { PhotoCategory } from './data';
 
-import { CLOUD_NAME } from '../../lib/showreel';
+import { CLOUD_NAME, listUrl } from '../../lib/showreel';
 
 export { CLOUD_NAME };
 const BASE = `https://res.cloudinary.com/${CLOUD_NAME}`;
@@ -99,7 +99,7 @@ function toItem(r: ListResource, kind: MediaItem['kind'], category: PhotoCategor
 
 async function fetchList(kind: MediaItem['kind'], tag: string): Promise<ListResource[]> {
   // 404 = nothing uploaded with this tag yet; 401 = "Resource list" still restricted.
-  const res = await fetch(`${BASE}/${kind}/list/${tag}.json`);
+  const res = await fetch(listUrl(kind, tag));
   if (!res.ok) {
     if (res.status === 401 && import.meta.env.DEV) {
       console.warn(
@@ -206,7 +206,12 @@ async function load(): Promise<Portfolio> {
   const taggedPhotos = featuredPhotosRaw
     .map((r) => photoById.get(`image:${r.public_id}`) ?? toItem(r, 'image', 'Portraits & Family'))
     .sort(newestFirst);
-  const featuredPhotos = (taggedPhotos.length ? taggedPhotos : photos).slice(0, 6);
+  // Always 6 tiles so the home grid stays full: featured first, then your other
+  // newest photos, then sample placeholders until you've uploaded enough.
+  const seenPhoto = new Set<string>();
+  const featuredPhotos = [...taggedPhotos, ...livePhotos, ...PLACEHOLDER_PHOTOS]
+    .filter((p) => !seenPhoto.has(p.id) && seenPhoto.add(p.id))
+    .slice(0, 6);
 
   const reelRaw = [...showreelRaw].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   const showreel = reelRaw

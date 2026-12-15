@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react';
 import heroImg from '../../assets/heronew.jpg';
 import heroImgSm from '../../assets/heronew-sm.jpg';
+import { SiteImg } from '../../lib/SiteImg';
 import { ScrollTo } from '../../lib/utils';
 
 const SERVICE_MAP: Record<string, string> = {
@@ -64,9 +65,10 @@ export const Hero = ({}: {}) => {
     >
       {/* Full-bleed background image — person positioned to right so panel covers face */}
       {/* Phones get the 900px version (~90 KB); larger screens the full one. */}
-      <img
-        src={heroImg}
-        srcSet={`${heroImgSm} 900w, ${heroImg} 1536w`}
+      <SiteImg
+        slot="cleaning-hero"
+        fallback={heroImg}
+        fallbackSrcSet={`${heroImgSm} 900w, ${heroImg} 1536w`}
         sizes="100vw"
         alt=""
         aria-hidden="true"

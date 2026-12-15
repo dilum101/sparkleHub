@@ -18,7 +18,9 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import cleaningImg from '../assets/hero.jpg';
 import logoLight from '../assets/logo-light.png';
-import { SITE_URL, useSeo } from '../lib/seo';
+import { LANDING_SEO } from '../lib/pageSeo';
+import { useSeo } from '../lib/seo';
+import { SiteImg } from '../lib/SiteImg';
 import { canAutoplay, fetchShowreel, type Reel } from '../lib/showreel';
 
 // Old cleaning links (e.g. primeora.com.au/#contact) — the hash never reaches
@@ -182,27 +184,7 @@ export default function Landing() {
     };
   }, []);
 
-  useSeo({
-    title: 'PRIMEORA | Cleaning, Photography & Videography in Melbourne',
-    description:
-      'PRIMEORA — The Prime Standard. Professional home cleaning, photography and videography across Melbourne. Choose a service to get started.',
-    path: '/',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'PRIMEORA',
-      url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/logo.png`,
-      slogan: 'The Prime Standard',
-      email: 'info@primeora.com.au',
-      telephone: '+61481585990',
-      sameAs: ['https://www.facebook.com/profile.php?id=61594315407894'],
-      subOrganization: [
-        { '@type': 'LocalBusiness', name: 'PRIMEORA Cleaning Services', url: `${SITE_URL}/cleaning` },
-        { '@type': 'LocalBusiness', name: 'PRIMEORA Studios', url: `${SITE_URL}/photography` },
-      ],
-    },
-  });
+  useSeo(LANDING_SEO);
 
   if (hash) {
     return <Navigate to={`/cleaning${hash}`} replace />;
@@ -251,8 +233,10 @@ export default function Landing() {
           side={CLEANING}
           index="01"
           media={
-            <img
-              src={cleaningImg}
+            <SiteImg
+              slot="landing-cleaning"
+              fallback={cleaningImg}
+              sizes="(min-width: 1024px) 50vw, 100vw"
               alt=""
               width={1400}
               height={934}

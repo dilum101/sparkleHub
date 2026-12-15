@@ -5,7 +5,6 @@ import {
   Camera,
   Check,
   Clapperboard,
-  Images,
   Mail,
   MapPin,
   Package,
@@ -16,9 +15,11 @@ import {
   Video,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { SITE_URL, useSeo } from '../../lib/seo';
+import { STUDIOS_CONTACT_SEO, STUDIOS_FILMS_SEO, STUDIOS_HOME_SEO, STUDIOS_PHOTOS_SEO } from '../../lib/pageSeo';
+import { useSeo } from '../../lib/seo';
+import { SiteImg } from '../../lib/SiteImg';
 import {
   BUNDLE,
   PHOTO_CONTACT,
@@ -29,6 +30,7 @@ import {
   type PhotoCategory,
 } from './data';
 import { usePortfolio, videoJsonLd, type MediaItem } from './cloudinary';
+import { StudiosEnquiryForm } from './EnquiryForm';
 import { Lightbox } from './Lightbox';
 import { SocialBand, SocialIcons } from './Socials';
 import { Aperture, Corners, Viewfinder } from './graphics';
@@ -36,7 +38,6 @@ import { Aperture, Corners, Viewfinder } from './graphics';
 // Same palette as the cleaning site (navy #1b3a6b / #0d1f3c / #0a1628, teal #00b5be),
 // pushed into a bolder, more graphic editorial style.
 
-const SITE_NAME = 'PRIMEORA Studios';
 const INK = '#0a1628';
 
 const CATEGORY_ICON: Record<PhotoCategory, LucideIcon> = {
@@ -417,33 +418,7 @@ export function PhotographyHome() {
   const [recentOpen, setRecentOpen] = useState<number | null>(null);
   const [reelOpen, setReelOpen] = useState(false);
   const [filmOpen, setFilmOpen] = useState<number | null>(null);
-  useSeo({
-    title: 'PRIMEORA Studios | Photographer & Videographer Melbourne',
-    description:
-      'PRIMEORA Studios — photography and videography across Melbourne: portraits, family sessions, events, real estate and products. Photos, highlight films and social reels. Book today.',
-    path: '/photography',
-    siteName: SITE_NAME,
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'LocalBusiness',
-      additionalType: 'https://schema.org/ProfessionalService',
-      name: SITE_NAME,
-      url: `${SITE_URL}/photography`,
-      telephone: '+61481585990',
-      email: PHOTO_CONTACT.email,
-      areaServed: { '@type': 'City', name: 'Melbourne' },
-      sameAs: [PHOTO_CONTACT.instagram, PHOTO_CONTACT.facebook],
-      parentOrganization: { '@type': 'Organization', name: 'PRIMEORA', url: `${SITE_URL}/` },
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: 'Photography & Videography Services',
-        itemListElement: PHOTO_SERVICES.map((s) => ({
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: s.title },
-        })),
-      },
-    },
-  });
+  useSeo(STUDIOS_HOME_SEO);
 
   const marqueeWords = ['Photography', 'Videography', 'Portraits', 'Events', 'Property', 'Brands', 'Films', 'Reels'];
 
@@ -693,9 +668,10 @@ export function PhotographyHome() {
                   className={`ph-photo-card ph-tile group relative overflow-hidden rounded-[1.75rem] ${span}`}
                   style={{ '--accent': s.accent } as React.CSSProperties}
                 >
-                  <img
-                    src={s.image}
-                    srcSet={responsiveSrcSet(s.image)}
+                  <SiteImg
+                    slot={s.slot}
+                    fallback={s.image}
+                    fallbackSrcSet={responsiveSrcSet(s.image)}
                     sizes={big || i === 1 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw'}
                     alt={s.imageAlt}
                     loading="lazy"
@@ -830,13 +806,10 @@ function WorkPage({ kind }: { kind: 'films' | 'photos' }) {
   const portfolio = usePortfolio();
   const items = films ? portfolio.films : portfolio.photos;
   const { loading } = portfolio;
+  const baseSeo = films ? STUDIOS_FILMS_SEO : STUDIOS_PHOTOS_SEO;
   useSeo({
-    title: films ? 'Films | PRIMEORA Studios Melbourne' : 'Photos | PRIMEORA Studios Melbourne',
-    description: films
-      ? 'Watch highlight films, property walkthroughs and brand reels by PRIMEORA Studios — videography across Melbourne.'
-      : 'Browse portraits, family, events, real estate and product photography by PRIMEORA Studios in Melbourne.',
-    path: films ? '/photography/films' : '/photography/portfolio',
-    siteName: SITE_NAME,
+    ...baseSeo,
+    // Real (non-placeholder) films → VideoObject data so videos can appear in Google.
     jsonLd:
       films && !loading && videoJsonLd(items).length
         ? { '@context': 'https://schema.org', '@graph': videoJsonLd(items) }
@@ -953,45 +926,14 @@ export const PhotographyPortfolio = () => <WorkPage kind="photos" />;
 /* ── /photography/contact ────────────────────────────────── */
 
 export function PhotographyContact() {
-  useSeo({
-    title: 'Book a Session | PRIMEORA Studios Melbourne',
-    description:
-      'Book photography, videography or both — portraits, family, events, property or products — with PRIMEORA Studios in Melbourne.',
-    path: '/photography/contact',
-    siteName: SITE_NAME,
-  });
+  useSeo(STUDIOS_CONTACT_SEO);
 
-  const [sent, setSent] = useState(false);
   // Package "Enquire" buttons link here with ?service=…&package=…
   const [params] = useSearchParams();
   const presetService = ['Videography', 'Photography', 'Photo + Video'].includes(params.get('service') ?? '')
-    ? params.get('service')
+    ? (params.get('service') as string)
     : 'Videography';
   const presetPackage = params.get('package') ?? '';
-
-  // No backend needed: opens the visitor's email app with the enquiry filled in.
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const get = (k: string) => String(f.get(k) ?? '').trim();
-    const subject = `${get('service')} enquiry — ${get('type')}`;
-    const body = [
-      `Name: ${get('name')}`,
-      `Email: ${get('email')}`,
-      `Phone: ${get('phone')}`,
-      `Service: ${get('service')}`,
-      `Session type: ${get('type')}`,
-      `Preferred date: ${get('date') || 'Flexible'}`,
-      '',
-      get('message'),
-    ].join('\n');
-    window.location.href = `mailto:${PHOTO_CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
-  };
-
-  const field =
-    'w-full rounded-xl bg-white/[0.06] border border-white/[0.15] px-4 py-3 text-white placeholder:text-white/[0.35] focus:outline-none focus:border-[#00b5be] focus:ring-2 focus:ring-[#00b5be]/30 transition [color-scheme:dark]';
-  const label = 'ph-mono block text-[10px] uppercase tracking-[0.2em] text-white/[0.55] mb-2';
 
   return (
     <DarkHero compact>
@@ -1038,82 +980,7 @@ export function PhotographyContact() {
           </div>
         </div>
 
-        <form
-          onSubmit={onSubmit}
-          className="lg:col-span-7 relative grid sm:grid-cols-2 gap-5 rounded-[2rem] border border-white/[0.15] bg-white/[0.04] backdrop-blur-xl p-7 sm:p-10 shadow-[0_40px_120px_-30px_rgba(0,181,190,0.35)]"
-        >
-          <Corners />
-          <div className="sm:col-span-2 flex items-center justify-between">
-            <h2 className="font-heading font-extrabold text-xl text-white">Session enquiry</h2>
-            <span className="ph-mono text-[10px] tracking-[0.2em] text-[#00b5be] flex items-center gap-2">
-              <span className="ph-blink w-2 h-2 rounded-full bg-[#00b5be]" /> READY
-            </span>
-          </div>
-          <label>
-            <span className={label}>Name *</span>
-            <input name="name" required placeholder="Jane Smith" className={field} autoComplete="name" />
-          </label>
-          <label>
-            <span className={label}>Email *</span>
-            <input name="email" type="email" required placeholder="jane@email.com" className={field} autoComplete="email" />
-          </label>
-          <label>
-            <span className={label}>Phone</span>
-            <input name="phone" type="tel" placeholder="04XX XXX XXX" className={field} autoComplete="tel" />
-          </label>
-          <label>
-            <span className={label}>Preferred date</span>
-            <input name="date" type="date" className={field} />
-          </label>
-          <fieldset className="sm:col-span-2">
-            <legend className={label}>What do you need? *</legend>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { v: 'Videography', Icon: Clapperboard },
-                { v: 'Photography', Icon: Camera },
-                { v: 'Photo + Video', Icon: Images },
-              ].map(({ v, Icon }) => (
-                <label key={v} className="cursor-pointer">
-                  <input type="radio" name="service" value={v} required defaultChecked={v === presetService} className="peer sr-only" />
-                  <span className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-white/[0.15] bg-white/[0.04] px-2 py-3 text-xs sm:text-sm font-semibold text-white/70 transition peer-checked:border-[#00b5be] peer-checked:bg-[#00b5be]/[0.18] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#00b5be]/50">
-                    <Icon className="w-4 h-4" /> {v}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <label className="sm:col-span-2">
-            <span className={label}>Session type *</span>
-            <select name="type" required defaultValue="" className={field}>
-              <option value="" disabled className="bg-[#0d1f3c]">Select…</option>
-              {PHOTO_SERVICES.map((s) => (
-                <option key={s.title} value={s.title} className="bg-[#0d1f3c]">{s.title}</option>
-              ))}
-              <option value="Something else" className="bg-[#0d1f3c]">Something else</option>
-            </select>
-          </label>
-          <label className="sm:col-span-2">
-            <span className={label}>About your shoot</span>
-            <textarea
-              name="message"
-              rows={5}
-              defaultValue={presetPackage ? `I’m interested in the ${presetPackage} package.\n\n` : ''}
-              placeholder="Location, number of people, the look you’re after…"
-              className={field}
-            />
-          </label>
-          <div className="sm:col-span-2">
-            <button type="submit" className="btn-primary btn-glow w-full justify-center rounded-2xl">
-              Send enquiry <ArrowRight className="w-4 h-4" />
-            </button>
-            {sent && (
-              <p className="mt-3 text-sm text-white/60 text-center">
-                Your email app should open with the enquiry ready to send. If it didn’t, email us at{' '}
-                <a href={`mailto:${PHOTO_CONTACT.email}`} className="text-[#00b5be] underline">{PHOTO_CONTACT.email}</a>.
-              </p>
-            )}
-          </div>
-        </form>
+        <StudiosEnquiryForm presetService={presetService} presetPackage={presetPackage} />
       </div>
     </DarkHero>
   );

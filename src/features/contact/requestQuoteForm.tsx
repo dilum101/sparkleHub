@@ -1,4 +1,4 @@
-import emailjs from "@emailjs/browser";
+import { sendEnquiry } from "../../lib/sendEnquiry";
 import { ArrowRight, CheckCircle, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -81,24 +81,11 @@ export const RequestQuoteForm = ({}: {}) => {
     };
 
     try {
-      // Send notification to PRIMEORA
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        payload,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
-      );
-
-      // Send auto-reply to customer (fire and forget — don't block success on this)
-      const autoReplyId = import.meta.env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID;
-      console.log("Auto-reply template ID:", autoReplyId);
-      emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        autoReplyId,
-        payload,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
-      ).catch((err) => console.warn("Auto-reply failed:", err));
-
+      // Notification to PRIMEORA, then the customer auto-reply (spaced out for EmailJS's rate limit)
+      await sendEnquiry("cleaning", payload, {
+        notify: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        autoReply: import.meta.env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID,
+      });
       setStatus("success");
     } catch (err: unknown) {
       console.error("EmailJS error:", err);

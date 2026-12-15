@@ -1,11 +1,10 @@
-import { Camera, Facebook, Globe, Mail, MapPin, Phone, Sparkles } from 'lucide-react';
+import { Camera, Facebook, Mail, MapPin, Phone, Sparkles, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import logoImg from '../../assets/logo-sm.png';
+import { CLEANING_FACEBOOK_URL, GOOGLE_BUSINESS_URL } from '../../lib/business';
 import { SUBURBS } from '../../lib/suburbs';
 import { ScrollTo } from '../../lib/utils';
 
-const googleBusinessProfileUrl =
-  'https://www.google.com.au/search?kgmid=/g/11zz6f751l&hl=en-AU&q=PrimeOra&shem=epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=b2d778e846ea2308&utm_source=epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/osrp/m5/1';
 
 const serviceLinks = [
   'Regular House Cleaning',
@@ -208,7 +207,7 @@ export const Footer = () => (
           {/* Social */}
           <div className="mt-7 flex flex-col gap-3">
             <a
-              href="https://www.facebook.com/profile.php?id=61594315407894"
+              href={CLEANING_FACEBOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Facebook"
@@ -220,16 +219,16 @@ export const Footer = () => (
               Follow us on Facebook
             </a>
             <a
-              href={googleBusinessProfileUrl}
+              href={GOOGLE_BUSINESS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Google Business Profile"
+              aria-label="PRIMEORA Cleaning on Google — reviews and map"
               className="inline-flex items-center gap-2.5 text-sm text-white/50 hover:text-white transition-all duration-200 group"
             >
               <span className="w-9 h-9 rounded-xl flex items-center justify-center border border-white/10 group-hover:border-[#00b5be]/50 group-hover:bg-[#00b5be]/10 transition-all duration-200">
-                <Globe className="w-4 h-4" />
+                <Star className="w-4 h-4" />
               </span>
-              View our Google Business Profile
+              Google reviews &amp; map
             </a>
           </div>
         </div>

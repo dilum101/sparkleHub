@@ -1,6 +1,7 @@
 import { CheckCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import aboutImg from "../../assets/aboutus.jpg";
+import { SiteImg } from "../../lib/SiteImg";
 import { ScrollTo } from "../../lib/utils";
 
 const points = [
@@ -37,8 +38,10 @@ export const AboutUs = ({}: {}) => {
           {/* Left: image + stats */}
           <div className={`transition-all duration-700 ${vis ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-12"}`}>
             <div className="relative">
-              <img
-                src={aboutImg}
+              <SiteImg
+                slot="cleaning-about"
+                fallback={aboutImg}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt="PRIMEORA professional cleaners at work in Melbourne home"
                 loading="lazy"
                 decoding="async"

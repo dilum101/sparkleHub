@@ -2,7 +2,8 @@ import { Suspense, lazy, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Hero } from '../features/hero';
 import { NavBar } from '../features/navbar';
-import { DEFAULT_OG_IMAGE, SITE_URL, useSeo } from '../lib/seo';
+import { CLEANING_SEO } from '../lib/pageSeo';
+import { useSeo } from '../lib/seo';
 
 // Everything below the fold — lazy loaded, only downloaded when needed
 const Trust = lazy(() =>
@@ -62,71 +63,6 @@ const Skeleton = ({ dark }: { dark?: boolean }) => (
 
 const CTASkeleton = () => <div className="h-24 bg-[#1b3a6b] animate-pulse" />;
 
-const cleaningJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  '@id': `${SITE_URL}/cleaning`,
-  name: 'PRIMEORA Cleaning Services',
-  description:
-    'Professional residential cleaning services across Melbourne — The Prime Standard. Includes house cleaning, vacate/end-of-lease cleaning, deep cleaning, move-in cleaning and spring cleaning.',
-  url: `${SITE_URL}/cleaning`,
-  telephone: '+61481585990',
-  email: 'info@primeora.com.au',
-  image: DEFAULT_OG_IMAGE,
-  priceRange: '$$',
-  currenciesAccepted: 'AUD',
-  paymentAccepted: 'Cash, Credit Card, Bank Transfer',
-  areaServed: {
-    '@type': 'City',
-    name: 'Melbourne',
-    sameAs: 'https://en.wikipedia.org/wiki/Melbourne',
-  },
-  serviceArea: {
-    '@type': 'GeoCircle',
-    geoMidpoint: {
-      '@type': 'GeoCoordinates',
-      latitude: -37.8136,
-      longitude: 144.9631,
-    },
-    geoRadius: '50000',
-  },
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'Cleaning Services',
-    itemListElement: [
-      'Regular House Cleaning',
-      'Vacate / End of Lease Cleaning',
-      'Deep Cleaning',
-      'Move-In Cleaning',
-      'Spring Cleaning',
-      'After Party / Event Cleaning',
-    ].map((name) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name },
-    })),
-  },
-  sameAs: ['https://www.facebook.com/profile.php?id=61594315407894'],
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '07:00',
-      closes: '19:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Saturday', 'Sunday'],
-      opens: '08:00',
-      closes: '17:00',
-    },
-  ],
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '5',
-    reviewCount: '12',
-    bestRating: '5',
-  },
-};
 
 /**
  * Old links like primeora.com.au/#contact now arrive as /cleaning#contact.
@@ -165,14 +101,7 @@ function useScrollToHash() {
 }
 
 export default function CleaningHome() {
-  useSeo({
-    title: 'PRIMEORA Cleaning | The Prime Standard in Home Cleaning Melbourne',
-    description:
-      'PRIMEORA sets the prime standard in professional house cleaning across Melbourne — vacate/end-of-lease, deep cleaning, move-in and spring cleaning. Fully insured, eco-friendly, bond-back guaranteed. Call 0481 585 990.',
-    path: '/cleaning',
-    siteName: 'PRIMEORA Cleaning',
-    jsonLd: cleaningJsonLd,
-  });
+  useSeo(CLEANING_SEO);
   useScrollToHash();
 
   return (

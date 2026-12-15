@@ -9,8 +9,9 @@ import {
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { DEFAULT_OG_IMAGE, SITE_URL, useSeo } from '../../lib/seo';
-import { getSuburb, SUBURBS } from '../../lib/suburbs';
+import { suburbSeo } from '../../lib/pageSeo';
+import { useSeo } from '../../lib/seo';
+import { getSuburb, SUBURBS, type SuburbData } from '../../lib/suburbs';
 
 const services = [
   'Regular House Cleaning',
@@ -42,6 +43,8 @@ export const SuburbPage = () => {
   if (!suburb) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-white">
+        {/* Unknown suburb URL — keep it out of Google */}
+        <meta name="robots" content="noindex" />
         <p className="text-2xl font-bold text-gray-700 mb-4">
           Suburb not found
         </p>
@@ -55,11 +58,7 @@ export const SuburbPage = () => {
   return (
     <>
       {/* SEO meta via document */}
-      <MetaTags
-        suburb={suburb.name}
-        slug={`${cleanSlug}-melbourne`}
-        blurb={suburb.blurb}
-      />
+      <MetaTags suburb={suburb} />
 
       <div className="min-h-screen bg-white">
         {/* ── Hero band ── */}
@@ -323,54 +322,7 @@ export const SuburbPage = () => {
   );
 };
 
-function MetaTags({
-  suburb,
-  slug,
-  blurb,
-}: {
-  suburb: string;
-  slug: string;
-  blurb: string;
-}) {
-  const title = `House Cleaning ${suburb} Melbourne | PRIMEORA`;
-  const description = `${blurb} Professional, insured and eco-friendly cleaning in ${suburb}. Bond back guarantee. Call PRIMEORA today.`;
-  const path = `/cleaning/${slug}`;
-
-  useSeo({
-    title,
-    description,
-    path,
-    siteName: 'PRIMEORA Cleaning',
-    jsonLd: {
-      '@context': 'https://schema.org',
-      '@type': 'LocalBusiness',
-      name: `PRIMEORA Cleaning Services — ${suburb}`,
-      description,
-      url: `${SITE_URL}${path}`,
-      telephone: '+61481585990',
-      email: 'info@primeora.com.au',
-      image: DEFAULT_OG_IMAGE,
-      areaServed: {
-        '@type': 'Place',
-        name: `${suburb}, Melbourne, VIC, Australia`,
-      },
-      priceRange: '$$',
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: `Cleaning Services in ${suburb}`,
-        itemListElement: ['House Cleaning', 'Vacate Cleaning', 'End of Lease Cleaning', 'Deep Cleaning'].map(
-          (name) => ({
-            '@type': 'Offer',
-            itemOffered: { '@type': 'Service', name: `${name} ${suburb}` },
-          }),
-        ),
-      },
-      sameAs: [
-        'https://www.facebook.com/profile.php?id=61594315407894',
-        'https://www.google.com.au/search?kgmid=/g/11zz6f751l&hl=en-AU&q=PrimeOra&shem=epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=b2d778e846ea2308&utm_source=epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/osrp/m5/1',
-      ],
-    },
-  });
-
+function MetaTags({ suburb }: { suburb: SuburbData }) {
+  useSeo(suburbSeo(suburb));
   return null;
 }

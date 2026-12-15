@@ -30,6 +30,7 @@ const unsplash = (id: string) =>
 export const PHOTO_SERVICES = [
   {
     title: 'Portraits & Family',
+    slot: 'studios-portraits',
     blurb: 'Relaxed, natural photo sessions and short family films — at home, in the studio or outdoors.',
     tags: ['Families', 'Couples', 'Family films'],
     image: unsplash('photo-1529518152792-d08317b26e22'),
@@ -38,6 +39,7 @@ export const PHOTO_SERVICES = [
   },
   {
     title: 'Events & Celebrations',
+    slot: 'studios-events',
     blurb: 'Birthdays, engagements, parties and corporate events — photos and highlight films, start to finish.',
     tags: ['Birthdays', 'Corporate', 'Highlight films'],
     image: unsplash('photo-1492684223066-81342ee5ff30'),
@@ -46,6 +48,7 @@ export const PHOTO_SERVICES = [
   },
   {
     title: 'Property & Real Estate',
+    slot: 'studios-property',
     blurb: 'Bright, listing-ready photos and walkthrough videos that help homes sell and lease faster.',
     tags: ['Sales', 'Rentals', 'Walkthroughs'],
     image: unsplash('photo-1616137422495-1e9e46e2aa77'),
@@ -54,6 +57,7 @@ export const PHOTO_SERVICES = [
   },
   {
     title: 'Products & Brands',
+    slot: 'studios-products',
     blurb: 'Clean product photos and scroll-stopping reels for your website, menu or socials.',
     tags: ['E-commerce', 'Menus', 'Reels'],
     image: unsplash('photo-1611930022073-b7a4ba5fcccd'),
