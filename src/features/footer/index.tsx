@@ -1,6 +1,6 @@
 import { Camera, Facebook, Globe, Mail, MapPin, Phone, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import logoImg from '../../assets/logo.png';
+import logoImg from '../../assets/logo-sm.png';
 import { SUBURBS } from '../../lib/suburbs';
 import { ScrollTo } from '../../lib/utils';
 
@@ -375,7 +375,7 @@ export const Footer = () => (
             to="/photography"
             className="inline-flex items-center gap-1.5 text-white/60 hover:text-[#00b5be] transition-colors"
           >
-            <Camera className="w-3.5 h-3.5" /> Also visit PRIMEORA Photo &amp; Video
+            <Camera className="w-3.5 h-3.5" /> Also visit PRIMEORA Studios
           </Link>
           <span className="hover:text-white/50 cursor-pointer transition-colors">
             Privacy Policy

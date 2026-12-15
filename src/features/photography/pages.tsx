@@ -30,12 +30,13 @@ import {
 } from './data';
 import { usePortfolio, videoJsonLd, type MediaItem } from './cloudinary';
 import { Lightbox } from './Lightbox';
+import { SocialBand, SocialIcons } from './Socials';
 import { Aperture, Corners, Viewfinder } from './graphics';
 
 // Same palette as the cleaning site (navy #1b3a6b / #0d1f3c / #0a1628, teal #00b5be),
 // pushed into a bolder, more graphic editorial style.
 
-const SITE_NAME = 'PRIMEORA Photo & Video';
+const SITE_NAME = 'PRIMEORA Studios';
 const INK = '#0a1628';
 
 const CATEGORY_ICON: Record<PhotoCategory, LucideIcon> = {
@@ -411,15 +412,15 @@ function Packages() {
 
 export function PhotographyHome() {
   const recent = usePortfolio();
-  const recentItems = recent.all.slice(0, 6);
+  const recentItems = recent.featuredPhotos;
   const recentViewable = recentItems.filter((m) => m.src);
   const [recentOpen, setRecentOpen] = useState<number | null>(null);
   const [reelOpen, setReelOpen] = useState(false);
   const [filmOpen, setFilmOpen] = useState<number | null>(null);
   useSeo({
-    title: 'PRIMEORA Photo & Video | Photographer & Videographer Melbourne',
+    title: 'PRIMEORA Studios | Photographer & Videographer Melbourne',
     description:
-      'PRIMEORA Photo & Video — photography and videography across Melbourne: portraits, family sessions, events, real estate and products. Photos, highlight films and social reels. Book today.',
+      'PRIMEORA Studios — photography and videography across Melbourne: portraits, family sessions, events, real estate and products. Photos, highlight films and social reels. Book today.',
     path: '/photography',
     siteName: SITE_NAME,
     jsonLd: {
@@ -431,6 +432,7 @@ export function PhotographyHome() {
       telephone: '+61481585990',
       email: PHOTO_CONTACT.email,
       areaServed: { '@type': 'City', name: 'Melbourne' },
+      sameAs: [PHOTO_CONTACT.instagram, PHOTO_CONTACT.facebook],
       parentOrganization: { '@type': 'Organization', name: 'PRIMEORA', url: `${SITE_URL}/` },
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
@@ -451,7 +453,7 @@ export function PhotographyHome() {
       <DarkHero>
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           <div className="lg:col-span-7">
-            <Kicker dark>PRIMEORA / Photo + Video — Melbourne</Kicker>
+            <Kicker dark>PRIMEORA Studios / Photo + Video — Melbourne</Kicker>
             <h1 className="mt-8 font-heading font-black uppercase leading-[0.92] tracking-tighter text-[3.4rem] sm:text-7xl xl:text-[6.5rem]">
               <span className="block text-white">We frame</span>
               <span className="block ph-gradient-text">the prime</span>
@@ -592,6 +594,53 @@ export function PhotographyHome() {
         </div>
       </section>
 
+      {/* ── FEATURED PHOTOS — right after films; fills one screen on laptop+ ── */}
+      <section
+        className="ph-grain relative overflow-hidden lg:h-[calc(100svh-4.5rem)] lg:min-h-[620px] lg:max-h-[1100px]"
+        style={{ background: 'linear-gradient(180deg, #0d1f3c 0%, #0a1628 100%)' }}
+      >
+        <div className="ph-drift absolute -top-20 right-0 w-[34rem] h-[34rem] rounded-full bg-[#00b5be]/20 blur-3xl pointer-events-none" />
+        <div className="ph-drift-rev absolute -bottom-32 -left-20 w-[32rem] h-[32rem] rounded-full bg-[#818cf8]/20 blur-3xl pointer-events-none" />
+        <div className="relative h-full max-w-[1600px] mx-auto px-4 sm:px-6 py-12 lg:py-7 flex flex-col gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 shrink-0">
+            <div>
+              <Kicker dark>Featured photos</Kicker>
+              <h2 className="mt-3 font-heading font-black uppercase tracking-tighter leading-[0.95] text-4xl sm:text-5xl lg:text-[2.6rem] xl:text-5xl 2xl:text-6xl text-white">
+                Frames that <span className="ph-gradient-text">last.</span>
+              </h2>
+            </div>
+            <GlassButton to="/photography/portfolio">
+              <Camera className="w-4 h-4" /> All photos <ArrowUpRight className="w-4 h-4" />
+            </GlassButton>
+          </div>
+
+          {/* Layout (4×2 on laptop):  [ tall ][  wide  ][ s ]
+                                      [ tall ][ s ][ s ][ s ]   */}
+          <div className="grid grid-flow-row-dense grid-cols-2 lg:grid-cols-4 auto-rows-[170px] sm:auto-rows-[230px] lg:auto-rows-auto lg:grid-rows-2 gap-3 sm:gap-4 lg:flex-1 lg:min-h-0">
+            {recent.loading
+              ? Array.from({ length: 6 }, (_, i) => (
+                  <SkeletonTile key={i} spanClass={i === 0 ? 'row-span-2' : i === 1 ? 'col-span-2' : ''} />
+                ))
+              : recentItems.map((m, i) => (
+                  <PhotoTile
+                    key={m.id}
+                    item={m}
+                    index={i}
+                    spanClass={i === 0 ? 'row-span-2' : i === 1 ? 'col-span-2' : ''}
+                    onOpen={() => setRecentOpen(recentViewable.indexOf(m))}
+                  />
+                ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── MORE ON SOCIALS — the website shows selected work; the rest lives here ── */}
+      <section className="relative" style={{ background: '#0a1628' }}>
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 pt-2 pb-12 sm:pb-16">
+          <SocialBand />
+        </div>
+      </section>
+
       {/* ── SERVICES BENTO — photo cards, fills one screen on desktop ── */}
       <section
         className="ph-grain relative overflow-hidden lg:h-[calc(100svh-4.5rem)] lg:min-h-[620px] lg:max-h-[1100px]"
@@ -722,46 +771,6 @@ export function PhotographyHome() {
       {/* ── PACKAGES — video first, photo alongside, bundle highlighted ── */}
       <Packages />
 
-      {/* ── GALLERY — fills one screen on laptop+ ── */}
-      <section
-        className="ph-grain relative overflow-hidden lg:h-[calc(100svh-4.5rem)] lg:min-h-[620px] lg:max-h-[1100px]"
-        style={{ background: INK }}
-      >
-        <div className="ph-drift absolute -top-20 right-0 w-[34rem] h-[34rem] rounded-full bg-[#00b5be]/20 blur-3xl pointer-events-none" />
-        <div className="ph-drift-rev absolute -bottom-32 -left-20 w-[32rem] h-[32rem] rounded-full bg-[#818cf8]/20 blur-3xl pointer-events-none" />
-        <div className="relative h-full max-w-[1600px] mx-auto px-4 sm:px-6 py-12 lg:py-7 flex flex-col gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 shrink-0">
-            <div>
-              <Kicker dark>Recent work</Kicker>
-              <h2 className="mt-3 font-heading font-black uppercase tracking-tighter leading-[0.95] text-4xl sm:text-5xl lg:text-[2.6rem] xl:text-5xl 2xl:text-6xl text-white">
-                Recent <span className="ph-outline">frames</span>
-              </h2>
-            </div>
-            <GlassButton to="/photography/portfolio">
-              Full portfolio <ArrowUpRight className="w-4 h-4" />
-            </GlassButton>
-          </div>
-
-          {/* Layout (4×2 on laptop):  [ tall ][  wide  ][ s ]
-                                      [ tall ][ s ][ s ][ s ]   */}
-          <div className="grid grid-flow-row-dense grid-cols-2 lg:grid-cols-4 auto-rows-[170px] sm:auto-rows-[230px] lg:auto-rows-auto lg:grid-rows-2 gap-3 sm:gap-4 lg:flex-1 lg:min-h-0">
-            {recent.loading
-              ? Array.from({ length: 6 }, (_, i) => (
-                  <SkeletonTile key={i} spanClass={i === 0 ? 'row-span-2' : i === 1 ? 'col-span-2' : ''} />
-                ))
-              : recentItems.map((m, i) => (
-                  <PhotoTile
-                    key={m.id}
-                    item={m}
-                    index={i}
-                    spanClass={i === 0 ? 'row-span-2' : i === 1 ? 'col-span-2' : ''}
-                    onOpen={() => setRecentOpen(recentViewable.indexOf(m))}
-                  />
-                ))}
-          </div>
-        </div>
-      </section>
-
       {reelOpen && (
         <Lightbox items={[recent.showreel]} index={0} onChange={() => {}} onClose={() => setReelOpen(false)} />
       )}
@@ -822,10 +831,10 @@ function WorkPage({ kind }: { kind: 'films' | 'photos' }) {
   const items = films ? portfolio.films : portfolio.photos;
   const { loading } = portfolio;
   useSeo({
-    title: films ? 'Films | PRIMEORA Photo & Video Melbourne' : 'Photos | PRIMEORA Photo & Video Melbourne',
+    title: films ? 'Films | PRIMEORA Studios Melbourne' : 'Photos | PRIMEORA Studios Melbourne',
     description: films
-      ? 'Watch highlight films, property walkthroughs and brand reels by PRIMEORA Photo & Video — videography across Melbourne.'
-      : 'Browse portraits, family, events, real estate and product photography by PRIMEORA Photo & Video in Melbourne.',
+      ? 'Watch highlight films, property walkthroughs and brand reels by PRIMEORA Studios — videography across Melbourne.'
+      : 'Browse portraits, family, events, real estate and product photography by PRIMEORA Studios in Melbourne.',
     path: films ? '/photography/films' : '/photography/portfolio',
     siteName: SITE_NAME,
     jsonLd:
@@ -894,6 +903,9 @@ function WorkPage({ kind }: { kind: 'films' | 'photos' }) {
         ))}
       </div>
       {films ? <FilmGrid key={filter} films={shown} loading={loading} /> : <Gallery key={filter} items={shown} loading={loading} />}
+      <div className="mt-16">
+        <SocialBand kind={films ? 'films' : 'photos'} />
+      </div>
     </DarkHero>
   );
 }
@@ -942,9 +954,9 @@ export const PhotographyPortfolio = () => <WorkPage kind="photos" />;
 
 export function PhotographyContact() {
   useSeo({
-    title: 'Book a Session | PRIMEORA Photo & Video Melbourne',
+    title: 'Book a Session | PRIMEORA Studios Melbourne',
     description:
-      'Book photography, videography or both — portraits, family, events, property or products — with PRIMEORA Photo & Video in Melbourne.',
+      'Book photography, videography or both — portraits, family, events, property or products — with PRIMEORA Studios in Melbourne.',
     path: '/photography/contact',
     siteName: SITE_NAME,
   });
@@ -1019,6 +1031,10 @@ export function PhotographyContact() {
                 <div key={l} className="flex items-center gap-4">{inner}</div>
               );
             })}
+          </div>
+          <div className="mt-8">
+            <p className="ph-mono text-[10px] uppercase tracking-[0.2em] text-white/[0.45] mb-3">See more of our work</p>
+            <SocialIcons />
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 import { ArrowUpRight, BrushCleaning, Camera, Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { SocialIcons } from './Socials';
 import logoImg from '../../assets/logo-sm.png';
 import logoLight from '../../assets/logo-light.png';
 import { PHOTO_CONTACT } from './data';
@@ -42,7 +43,7 @@ export function Brand({ light = false, nav = false }: { light?: boolean; nav?: b
         }`}
       >
         {nav && <span className="ph-blink w-1.5 h-1.5 rounded-full bg-[#00b5be]" />}
-        Photo · Video
+        Studios
       </span>
     </Link>
   );
@@ -220,11 +221,7 @@ export default function PhotographyLayout() {
             <p className="flex items-center gap-3 text-white/60">
               <MapPin className="w-4 h-4 text-[#00b5be]" /> {PHOTO_CONTACT.area}
             </p>
-            {PHOTO_CONTACT.instagram && (
-              <a href={PHOTO_CONTACT.instagram} target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-white">
-                Instagram
-              </a>
-            )}
+            <SocialIcons className="pt-2" />
           </div>
           <div className="md:text-right">
             <h3 className="font-bold text-xs uppercase tracking-[0.15em] text-white mb-4">Also from PRIMEORA</h3>
@@ -238,7 +235,7 @@ export default function PhotographyLayout() {
         </div>
         <div className="relative border-t border-white/[0.05] py-5 text-center text-xs text-white/30">
           <Camera className="w-3.5 h-3.5 inline -mt-0.5 mr-1.5" />
-          © {new Date().getFullYear()} PRIMEORA Photo &amp; Video — The Prime Standard.
+          © {new Date().getFullYear()} PRIMEORA Studios — The Prime Standard.
           {' · '}
           <Link to="/" className="hover:text-white/60">primeora.com.au</Link>
         </div>

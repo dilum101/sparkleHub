@@ -1,7 +1,7 @@
 import { Camera, Menu, Phone, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import logoImg from '../../assets/logo.png';
+import logoImg from '../../assets/logo-sm.png';
 import { Sections } from '../../lib/constants';
 import { ScrollTo } from '../../lib/utils';
 
@@ -50,7 +50,7 @@ export const NavBar = () => {
               to="/photography"
               className="flex items-center gap-1.5 text-white/80 hover:text-[#00b5be] transition-colors font-medium"
             >
-              <Camera className="w-3 h-3" /> PRIMEORA Photo &amp; Video
+              <Camera className="w-3 h-3" /> PRIMEORA Studios
             </Link>
             <a
               href="tel:+61481585990"
@@ -227,7 +227,7 @@ export const NavBar = () => {
                     scrolled ? 'text-white/60 hover:text-white' : 'text-gray-500 hover:text-[#1b3a6b]'
                   }`}
                 >
-                  <Camera className="w-3.5 h-3.5" /> Also visit PRIMEORA Photo &amp; Video
+                  <Camera className="w-3.5 h-3.5" /> Also visit PRIMEORA Studios
                 </Link>
               </div>
             </div>

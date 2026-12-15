@@ -3,6 +3,9 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // Allow VS Code port-forwarding (Dev Tunnels) URLs to reach the local server.
+  server: { allowedHosts: ['.devtunnels.ms'] },
+  preview: { allowedHosts: ['.devtunnels.ms'] },
   build: {
     rollupOptions: {
       output: {

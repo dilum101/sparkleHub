@@ -7,7 +7,8 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import heroImg from '../../assets/heronew.png';
+import heroImg from '../../assets/heronew.jpg';
+import heroImgSm from '../../assets/heronew-sm.jpg';
 import { ScrollTo } from '../../lib/utils';
 
 const SERVICE_MAP: Record<string, string> = {
@@ -62,12 +63,17 @@ export const Hero = ({}: {}) => {
       style={{ minHeight: '92vh' }}
     >
       {/* Full-bleed background image — person positioned to right so panel covers face */}
-      <div
-        className="absolute inset-0 bg-cover bg-no-repeat"
-        style={{
-          backgroundImage: `url('${heroImg}')`,
-          backgroundPosition: '72% 20%',
-        }}
+      {/* Phones get the 900px version (~90 KB); larger screens the full one. */}
+      <img
+        src={heroImg}
+        srcSet={`${heroImgSm} 900w, ${heroImg} 1536w`}
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+        style={{ objectPosition: '72% 20%' }}
       />
 
       {/* Layered gradient — strong left, fading right */}

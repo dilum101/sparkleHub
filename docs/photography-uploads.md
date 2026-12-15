@@ -1,4 +1,4 @@
-# Adding photos & videos to the PRIMEORA Photography portfolio
+# Adding photos & videos to the PRIMEORA Studios portfolio
 
 New work goes live by uploading to **Cloudinary** — no code changes, no redeploy.
 Photos appear on `/photography/portfolio`, videos on `/photography/films`, and
@@ -26,12 +26,15 @@ account, uploads, or API secret.
 
    No tag = not shown on the site (handy for drafts or client-only files).
 
-   **Extra tags for videos** (add alongside the category tag):
+   **Extra tags** (add alongside the category tag):
 
-   | Tag        | What it does                                                        |
-   |------------|---------------------------------------------------------------------|
-   | `featured` | Shows in the home page "Featured films" (newest 4)                  |
-   | `showreel` | Plays muted in the hero camera screen + the "Watch showreel" button |
+   | Tag        | On          | What it does                                                        |
+   |------------|-------------|---------------------------------------------------------------------|
+   | `featured` | a video     | Shows in the home page "Featured films" (newest 4)                  |
+   | `featured` | a photo     | Shows in the home page "Featured photos" (newest 6)                 |
+   | `showreel` | a video     | Plays muted in the hero camera screen + the "Watch showreel" button |
+
+   No `featured` photos yet? The home page shows your newest 6 photos instead.
 
    Only one showreel is used — the newest one tagged `showreel`. The hero plays
    its first 12 seconds without sound, so start the edit on a strong shot.

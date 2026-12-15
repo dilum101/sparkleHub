@@ -1,10 +1,10 @@
 /**
- * PRIMEORA Photo & Video — editable content.
+ * PRIMEORA Studios — editable content.
  *
  * PORTFOLIO PHOTOS & VIDEOS are managed in Cloudinary, not here — upload and
  * tag them there and they appear on the site automatically (no redeploy).
  * See docs/photography-uploads.md and ./cloudinary.ts.
- * `PHOTOS` below are only the placeholder tiles shown until real work exists.
+ * Until real work exists, Cloudinary's free sample photos/clips are shown.
  */
 
 // TODO: replace with photography-specific contact details if they differ.
@@ -12,7 +12,9 @@ export const PHOTO_CONTACT = {
   phone: '0481 585 990',
   phoneHref: 'tel:+61481585990',
   email: 'info@primeora.com.au',
-  instagram: '', // e.g. 'https://www.instagram.com/primeora.photography'
+  instagram: 'https://www.instagram.com/primeorastudios',
+  instagramHandle: '@primeorastudios',
+  facebook: 'https://www.facebook.com/share/1JNi3RP5bX/',
   area: 'Melbourne, VIC',
 };
 
@@ -61,26 +63,6 @@ export const PHOTO_SERVICES = [
 ] as const;
 
 export type PhotoCategory = (typeof PHOTO_SERVICES)[number]['title'];
-
-export interface Photo {
-  src?: string;
-  alt: string;
-  category: PhotoCategory;
-  /** Tall images span two rows in the grid */
-  tall?: boolean;
-}
-
-export const PHOTOS: Photo[] = [
-  { alt: 'Family portrait in golden-hour light', category: 'Portraits & Family', tall: true },
-  { alt: 'Living room interior', category: 'Property & Real Estate' },
-  { alt: 'Birthday celebration candid', category: 'Events & Celebrations' },
-  { alt: 'Product flat-lay', category: 'Products & Brands' },
-  { alt: 'Headshot portrait', category: 'Portraits & Family' },
-  { alt: 'Kitchen interior', category: 'Property & Real Estate', tall: true },
-  { alt: 'Engagement party', category: 'Events & Celebrations' },
-  { alt: 'Café menu items', category: 'Products & Brands' },
-  { alt: 'Children playing outdoors', category: 'Portraits & Family' },
-];
 
 /* ── Packages ─────────────────────────────────────────────────
  * ⚠️ PLACEHOLDER PACKAGES — edit names, inclusions and turnaround to match

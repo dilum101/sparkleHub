@@ -5,7 +5,8 @@
  * Upload to Cloudinary and give each file ONE category tag:
  *   portraits · events · property · products
  * Extra tags for videos:
- *   featured — shows in the home page "Featured films" (newest 4)
+ *   featured — on a video: home page "Featured films" (newest 4);
+ *              on a photo: home page "Featured photos" (newest 6)
  *   showreel — the hero loop + "Watch showreel" film (newest one wins)
  * The site reads Cloudinary's public "list by tag" feed for each tag, newest
  * first. Set the asset's Title (shown on film cards) and Description (alt text).
@@ -16,9 +17,11 @@
  * never be committed or put in frontend code.
  */
 import { useEffect, useState } from 'react';
-import { PHOTOS, type PhotoCategory } from './data';
+import type { PhotoCategory } from './data';
 
-export const CLOUD_NAME = 'dxvuwmoa';
+import { CLOUD_NAME } from '../../lib/showreel';
+
+export { CLOUD_NAME };
 const BASE = `https://res.cloudinary.com/${CLOUD_NAME}`;
 
 /** Cloudinary tag → site category */
@@ -136,13 +139,24 @@ const PLACEHOLDER_FILMS: MediaItem[] = [
   placeholder: true,
 }));
 
-const PLACEHOLDER_PHOTOS: MediaItem[] = PHOTOS.map((p, i) => ({
+/** ⚠️ PLACEHOLDER PHOTOS — Cloudinary's free sample images. Replaced
+ *  automatically as soon as you upload your own photos with a category tag. */
+const PLACEHOLDER_PHOTOS: MediaItem[] = (
+  [
+    ['samples/two-ladies', 'Two friends laughing outdoors', 'Portraits & Family', true],
+    ['samples/chair-and-coffee-table', 'Styled living room corner', 'Property & Real Estate'],
+    ['samples/people/jazz', 'Live band at an evening event', 'Events & Celebrations'],
+    ['samples/ecommerce/accessories-bag', 'Leather bag product shot', 'Products & Brands'],
+    ['samples/man-portrait', 'Natural-light headshot', 'Portraits & Family'],
+    ['samples/people/kitchen-bar', 'Kitchen bar interior', 'Property & Real Estate'],
+    ['samples/imagecon-group', 'Group photo at a conference', 'Events & Celebrations'],
+    ['samples/breakfast', 'Café breakfast flat-lay', 'Products & Brands'],
+    ['samples/outdoor-woman', 'Outdoor portrait', 'Portraits & Family'],
+  ] as [string, string, PhotoCategory, boolean?][]
+).map(([id, alt, category, tall], i) => ({
+  ...toItem({ ...sample(id, '', alt), height: tall ? 2400 : 1080 }, 'image', category),
+  title: undefined,
   id: `placeholder:${i}`,
-  kind: 'image',
-  category: p.category,
-  alt: p.alt,
-  src: p.src,
-  tall: p.tall,
   placeholder: true,
 }));
 
@@ -154,6 +168,8 @@ export interface Portfolio {
   /** Photos + films together, newest first */
   all: MediaItem[];
   featured: MediaItem[];
+  /** Home page "Featured photos": tagged `featured`, else newest photos */
+  featuredPhotos: MediaItem[];
   showreel: MediaItem;
 }
 
@@ -161,11 +177,12 @@ let cache: Promise<Portfolio> | null = null;
 
 async function load(): Promise<Portfolio> {
   const tags = Object.keys(CATEGORY_TAGS);
-  const [images, videos, featuredRaw, showreelRaw] = await Promise.all([
+  const [images, videos, featuredRaw, showreelRaw, featuredPhotosRaw] = await Promise.all([
     Promise.all(tags.map((t) => fetchList('image', t).then((rs) => rs.map((r) => toItem(r, 'image', CATEGORY_TAGS[t]))))),
     Promise.all(tags.map((t) => fetchList('video', t).then((rs) => rs.map((r) => toItem(r, 'video', CATEGORY_TAGS[t]))))),
     fetchList('video', 'featured'),
     fetchList('video', 'showreel'),
+    fetchList('image', 'featured'),
   ]);
 
   const dedupe = (list: MediaItem[]) => {
@@ -185,6 +202,12 @@ async function load(): Promise<Portfolio> {
     .sort(newestFirst);
   const featured = (tagged.length ? tagged : films).slice(0, 4);
 
+  const photoById = new Map(livePhotos.map((p) => [p.id, p]));
+  const taggedPhotos = featuredPhotosRaw
+    .map((r) => photoById.get(`image:${r.public_id}`) ?? toItem(r, 'image', 'Portraits & Family'))
+    .sort(newestFirst);
+  const featuredPhotos = (taggedPhotos.length ? taggedPhotos : photos).slice(0, 6);
+
   const reelRaw = [...showreelRaw].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
   const showreel = reelRaw
     ? toItem(reelRaw, 'video', 'Events & Celebrations')
@@ -196,7 +219,7 @@ async function load(): Promise<Portfolio> {
       : // placeholders: interleave so the home grid shows both kinds
         PLACEHOLDER_PHOTOS.flatMap((p, i) => (PLACEHOLDER_FILMS[i] ? [PLACEHOLDER_FILMS[i], p] : [p]));
 
-  return { photos, films, all, featured, showreel };
+  return { photos, films, all, featured, featuredPhotos, showreel };
 }
 
 function loadPortfolio(): Promise<Portfolio> {
@@ -205,6 +228,7 @@ function loadPortfolio(): Promise<Portfolio> {
     films: PLACEHOLDER_FILMS,
     all: PLACEHOLDER_PHOTOS,
     featured: PLACEHOLDER_FILMS,
+    featuredPhotos: PLACEHOLDER_PHOTOS.slice(0, 6),
     showreel: PLACEHOLDER_FILMS[0],
   }));
   return cache;
@@ -225,6 +249,7 @@ export function usePortfolio(): Portfolio & { loading: boolean } {
       films: [],
       all: [],
       featured: [],
+      featuredPhotos: [],
       showreel: PLACEHOLDER_FILMS[0],
       loading: true,
     }

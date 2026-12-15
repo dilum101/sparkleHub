@@ -1,6 +1,6 @@
 import { CheckCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import aboutImg from "../../assets/aboutus.png";
+import aboutImg from "../../assets/aboutus.jpg";
 import { ScrollTo } from "../../lib/utils";
 
 const points = [
